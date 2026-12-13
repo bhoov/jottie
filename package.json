@@ -1,0 +1,39 @@
+{
+  "name": "jottie",
+  "version": "0.1.0",
+  "description": "Edit any webpage, leaving feedback for your agent",
+  "author": "Benjamin Hoover",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bhoov/jottie.git"
+  },
+  "homepage": "https://github.com/bhoov/jottie#readme",
+  "bugs": {
+    "url": "https://github.com/bhoov/jottie/issues"
+  },
+  "keywords": ["annotation", "webpage", "review", "mobile", "feedback", "coding-agent", "t3-code"],
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "bin": { "jottie": "cli.js" },
+  "scripts": { "test": "node --test test/package.test.js" },
+  "exports": {
+    ".": "./review.js",
+    "./style.css": "./review.css",
+    "./server": "./server.js"
+  },
+  "files": [
+    "cli.js",
+    "mount.js",
+    "page.js",
+    "review.js",
+    "review-backup.js",
+    "review-sync.js",
+    "review.css",
+    "server.js"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}
