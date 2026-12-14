@@ -12,19 +12,19 @@ With Node.js 20 or later, start your website as usual.
 In a second terminal, run Jottie with the local address of the page you want to review.
 
 ```sh
-npx jottie http://localhost:5173/
+npx @bhoov/jottie http://localhost:5173/
 ```
 
 For a self-contained HTML file, skip the development server.
 
 ```sh
-npx jottie ./article.html
+npx @bhoov/jottie ./article.html
 ```
 
 To pin Jottie to a project, install it as a development dependency.
 
 ```sh
-npm install --save-dev jottie
+npm install --save-dev @bhoov/jottie
 ```
 
 Jottie has no runtime dependencies.
@@ -89,8 +89,8 @@ Use `data-review-target="Chart"` to make an element a single comment target.
 For sites with a bundler, import the editor and its stylesheet after rendering the article.
 
 ```js
-import { mountReview } from 'jottie'
-import 'jottie/style.css'
+import { mountReview } from '@bhoov/jottie'
+import '@bhoov/jottie/style.css'
 
 const article = document.querySelector('article')
 const unmount = mountReview(article, { page: location.pathname })

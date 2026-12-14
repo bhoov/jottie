@@ -30,7 +30,7 @@ test('pack, install offline, and save feedback with the installed command', { ti
 
   const packed = JSON.parse(run(['pack', '--ignore-scripts', '--json', '--pack-destination', cwd], root))
   const [archive] = Object.values(packed)
-  assert.equal(archive.name, 'jottie')
+  assert.equal(archive.name, '@bhoov/jottie')
   assert.deepEqual(archive.files.map(f => f.path).sort(), [...pkg.files, 'LICENSE', 'README.md', 'package.json'].sort())
 
   writeFileSync(join(cwd, 'package.json'), '{"name":"example-site","private":true}')
@@ -39,17 +39,17 @@ test('pack, install offline, and save feedback with the installed command', { ti
   assert.match(run(['exec', '--', 'jottie', '--help']), /Usage\s+jottie /)
   execFileSync(process.execPath, ['--input-type=module', '-e', `
     import assert from 'node:assert/strict'
-    import { mountReview } from 'jottie'
-    import { serveReview } from 'jottie/server'
+    import { mountReview } from '@bhoov/jottie'
+    import { serveReview } from '@bhoov/jottie/server'
     assert.equal(typeof mountReview, 'function')
     assert.equal(typeof serveReview, 'function')
-    assert.match(import.meta.resolve('jottie/style.css'), /review[.]css$/)
+    assert.match(import.meta.resolve('@bhoov/jottie/style.css'), /review[.]css$/)
   `], { cwd, env })
 
   const file = join(cwd, 'example.html')
   const original = '<!doctype html><html><head></head><body><p>First draft.</p></body></html>'
   writeFileSync(file, original)
-  const cli = join(cwd, 'node_modules', 'jottie', 'cli.js')
+  const cli = join(cwd, 'node_modules', '@bhoov', 'jottie', 'cli.js')
   const child = spawn(process.execPath, [cli, file], { cwd, env, stdio: ['ignore', 'pipe', 'inherit'], signal: t.signal })
   try {
     const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]()
