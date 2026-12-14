@@ -1,8 +1,9 @@
 // Serve only the private review export. Rebuilding the file updates the same phone link on reload.
 import { createServer } from 'node:http'
-import { randomBytes, randomUUID } from 'node:crypto'
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { readFeedback, writeFeedback } from './feedback.js'
 import { clientAsset, inject, pageResponse, serveAsset } from './page.js'
 import { agentText } from './review-backup.js'
 
@@ -12,7 +13,7 @@ export function serveReview(file, {
 } = {}) {
   const resource = upstream && upstream.pathname + upstream.search
   const entry = upstream ? resource + (upstream.search ? '&' : '?') + '__review=' + path.split('/')[2] : path
-  const read = () => existsSync(feedback) ? JSON.parse(readFileSync(feedback, 'utf8')) : { revision: 0, review: [] }
+  const read = () => readFeedback(feedback)
 
   const server = createServer(async (req, res) => {
     function send(code, body = '', type = 'text/plain') {
@@ -61,10 +62,9 @@ export function serveReview(file, {
       if ((source && source !== page) || (current.page && current.page !== page)) return send(409)
       if (JSON.stringify(review) === JSON.stringify(current.review)) return send(200, String(current.revision))
       if (revision !== current.revision) return send(409)
-      const next = { page, revision: revision + 1, review, text: agentText(page, review) }
-      const temp = feedback + '.' + randomUUID()
-      writeFileSync(temp, JSON.stringify(next, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
-      renameSync(temp, feedback)
+      // The page never sends archived notes, so keep the ones on disk.
+      const next = { page, revision: revision + 1, review, text: agentText(page, review), archived: current.archived }
+      writeFeedback(feedback, next)
       send(200, String(next.revision))
     } catch (error) {
       if (res.headersSent) return res.destroy()

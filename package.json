@@ -1,6 +1,6 @@
 {
   "name": "@bhoov/jottie",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Edit any webpage, leaving feedback for your agent",
   "author": "Benjamin Hoover",
   "license": "Apache-2.0",
@@ -12,11 +12,25 @@
   "bugs": {
     "url": "https://github.com/bhoov/jottie/issues"
   },
-  "keywords": ["annotation", "webpage", "review", "mobile", "feedback", "coding-agent", "t3-code"],
+  "keywords": [
+    "annotation",
+    "webpage",
+    "review",
+    "mobile",
+    "feedback",
+    "coding-agent",
+    "t3-code"
+  ],
   "type": "module",
-  "engines": { "node": ">=20" },
-  "bin": { "jottie": "cli.js" },
-  "scripts": { "test": "node --test test/package.test.js" },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "jottie": "cli.js"
+  },
+  "scripts": {
+    "test": "node --test test/package.test.js"
+  },
   "exports": {
     ".": "./review.js",
     "./style.css": "./review.css",
@@ -24,6 +38,7 @@
   },
   "files": [
     "cli.js",
+    "feedback.js",
     "mount.js",
     "page.js",
     "review.js",

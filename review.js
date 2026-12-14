@@ -62,7 +62,10 @@ export function mountReview(root, { page = root.dataset.shareUrl || location.pat
         <button data-mode="edit">Edit</button>
       </div>
       <span class="br-sync" role="status" hidden></span>
-      <button class="br-notes" aria-expanded="false">Notes <span>0</span></button>
+      <div class="br-lists">
+        <button class="br-notes" aria-expanded="false">Notes <span>0</span></button>
+        <button class="br-archived" aria-expanded="false" hidden>Archived <span>0</span></button>
+      </div>
     </div>
     <div class="br-warning" role="alert"></div>
     <div class="br-guide" role="status"></div>
@@ -76,12 +79,14 @@ export function mountReview(root, { page = root.dataset.shareUrl || location.pat
         <button>Restore review</button>
       </details>
       <div class="br-links"></div>
-    </div>`
+    </div>
+    <div class="br-list br-archive" hidden></div>`
   if (root === document.body) root.prepend(bar)
   else root.before(bar)
   const find = selector => bar.querySelector(selector)
   const guide = find('.br-guide'), panel = find('.br-list'), output = find('textarea')
   const notesButton = find('.br-notes'), copy = find('.br-copy')
+  const archivedButton = find('.br-archived'), archivePanel = find('.br-archive')
   if (onSubmit) copy.textContent = 'Send review'
   const key = 'bloggie:review:' + page
   const notes = new Map()
@@ -92,6 +97,10 @@ export function mountReview(root, { page = root.dataset.shareUrl || location.pat
     indicator.classList.toggle('br-error', !!warning)
     find('.br-warning').textContent = warning || ''
   })
+  // Notes the agent addressed. They stay readable, but no longer mark the article.
+  const archived = (sync && initial.archived) || []
+  archivedButton.hidden = !archived.length
+  archivedButton.querySelector('span').textContent = archived.length
   let persistent = false
   let mode = 'read', active = null, items
   const instructions = {
@@ -133,7 +142,7 @@ export function mountReview(root, { page = root.dataset.shareUrl || location.pat
 
   function status() {
     notesButton.querySelector('span').textContent = notes.size
-    if (panel.hidden && guide.textContent !== hint()) guide.textContent = hint()
+    if (panel.hidden && archivePanel.hidden && guide.textContent !== hint()) guide.textContent = hint()
     copy.disabled = !notes.size
     output.hidden = true
     const storage = persistent ? 'Changes save in this browser as you type.' : 'Temporary preview. Switching apps can erase all notes.'
@@ -221,6 +230,8 @@ export function mountReview(root, { page = root.dataset.shareUrl || location.pat
   function togglePanel(show) {
     panel.hidden = !show
     notesButton.setAttribute('aria-expanded', String(show))
+    archivePanel.hidden = true
+    archivedButton.setAttribute('aria-expanded', 'false')
     guide.textContent = show ? '' : hint()
     if (show) panel.scrollTop = 0
     output.hidden = true
@@ -386,6 +397,36 @@ export function mountReview(root, { page = root.dataset.shareUrl || location.pat
   root.addEventListener('click', select, true)
   for (const button of bar.querySelectorAll('[data-mode]')) button.onclick = () => setMode(button.dataset.mode)
   notesButton.onclick = () => { finish(); togglePanel(panel.hidden) }
+
+  function showArchive() {
+    const intro = document.createElement('p')
+    intro.className = 'br-storage'
+    intro.textContent = 'Notes your agent addressed, newest first.'
+    archivePanel.replaceChildren(intro)
+    for (const note of [...archived].reverse()) {
+      const row = document.createElement('div')
+      row.className = 'br-link'
+      const label = document.createElement('small')
+      const date = note.archivedAt && new Date(note.archivedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+      label.textContent = [...note.location.split(' · ').slice(0, 2), date].filter(Boolean).join(' · ')
+      const original = document.createElement('span')
+      original.className = 'br-original'
+      original.textContent = 'Original · ' + (note.original.length > 160 ? note.original.slice(0, 160) + '…' : note.original)
+      row.append(label, original, noteText(note))
+      archivePanel.append(row)
+    }
+  }
+  archivedButton.onclick = () => {
+    finish()
+    const show = archivePanel.hidden
+    togglePanel(false)
+    if (!show) return
+    showArchive()
+    archivePanel.hidden = false
+    archivedButton.setAttribute('aria-expanded', 'true')
+    guide.textContent = ''
+    archivePanel.scrollTop = 0
+  }
   async function copyReview() {
     const review = [...notes.values()].map(note => ({ ...note, stale: !matching(note) }))
     output.value = agentText(page, review)

@@ -49,11 +49,17 @@ Without forwarding, a localhost link on a phone points to the phone itself.
    Open **Notes** to revisit feedback or copy a backup.
 4. Ask your agent to read the printed feedback file and apply the changes.
    Reload the page after the source changes.
+5. Ask your agent to archive the notes it addressed.
+   Archived notes no longer mark the page; open **Archived** to read them again.
 
 Here is a sample request.
 
 > Read the Jottie feedback file you just printed.
 > Match each note to the original passage, apply the suggested edits, and flag anything that no longer matches.
+> Then archive the notes you addressed with `npx @bhoov/jottie archive <feedback file>`.
+
+`jottie archive <feedback.json>` archives every note.
+`jottie archive <feedback.json> 1 3` archives only notes 1 and 3, numbered as in the review text of the feedback file.
 
 Jottie does not start an agent session or send messages automatically.
 Press Ctrl+C to stop the server.

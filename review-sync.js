@@ -35,7 +35,7 @@ export function reviewSync(page, initial, status) {
         signal: AbortSignal.timeout(12000),
       })
       if (response.status === 409) {
-        status('Conflict', 'Another tab saved changes. Copy your notes, reload, then restore the copy.')
+        status('Conflict', 'The saved notes changed in another tab or by your agent. Reload; unsaved notes come back in Notes.')
         return
       }
       if (!response.ok) throw new Error('Review save failed')
@@ -56,10 +56,14 @@ export function reviewSync(page, initial, status) {
 
   let recovery
   let notes = initial.review
+  // A draft saved before the agent archived its notes must not bring them back.
+  const noteKey = note => JSON.stringify([note.location, note.original, note.replacement, note.comment])
+  const archived = new Set((initial.archived || []).map(noteKey))
   status(initial.revision ? 'Saved' : 'Autosave on')
   try {
     const draft = JSON.parse(localStorage.getItem(key))
     if (draft && Array.isArray(draft.review)) {
+      draft.review = draft.review.filter(note => !archived.has(noteKey(note)))
       if (draft.revision === revision) {
         notes = draft.review
         change(notes)

@@ -66,6 +66,24 @@ test('pack, install offline, and save feedback with the installed command', { ti
     assert.equal(response.status, 200)
     assert.deepEqual(JSON.parse(readFileSync(feedback)).review, review)
     assert.equal(readFileSync(file, 'utf8'), original)
+
+    // Archiving moves addressed notes out of the review, and the page still shows them under Archived.
+    assert.match(run(['exec', '--', 'jottie', 'archive', feedback]), /^Archived 1 note[.] 0 left[.]/)
+    const archivedFile = JSON.parse(readFileSync(feedback))
+    assert.deepEqual(archivedFile.review, [])
+    assert.deepEqual(archivedFile.archived.map(({ archivedAt, ...note }) => note), review)
+    assert.match(archivedFile.text, /End of review \(0\)[.]$/)
+    const reloaded = JSON.parse((await (await fetch(url)).text()).match(/<script type="application\/json" id="bloggie-review-data">(.*?)<\/script>/)[1])
+    assert.equal(reloaded.archived.length, 1)
+    const save = (revision, notes) => fetch(new URL(state.endpoint, url), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ page: state.page, revision, review: notes }),
+    })
+    // A page opened before the archive must reload instead of saving the archived notes again.
+    assert.equal((await save(state.revision + 1, [...review, { ...review[0], location: 'Paragraph 2' }])).status, 409)
+    const next = [{ location: 'Paragraph 2', original: 'Second.', replacement: null, comment: 'Cite this.' }]
+    assert.equal((await save(reloaded.revision, next)).status, 200)
+    assert.deepEqual(JSON.parse(readFileSync(feedback)).archived, archivedFile.archived)
   } finally {
     if (child.exitCode == null && child.signalCode == null) {
       const exited = once(child, 'exit')

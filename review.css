@@ -40,7 +40,7 @@
   border-bottom: 1px solid var(--br-line);
   padding-block: 6px;
 }
-.br-tools, .br-actions, .br-modes, .br-notes { display: flex; align-items: center; }
+.br-tools, .br-actions, .br-modes, .br-lists, .br-notes, .br-archived { display: flex; align-items: center; }
 .br-tools, .br-actions { justify-content: space-between; gap: 4px; }
 .br-modes {
   background: color-mix(in srgb, var(--br-ink) 6%, transparent);
@@ -54,7 +54,9 @@
   box-shadow: 0 1px 4px #0002;
 }
 .br-tools .br-notes { gap: 6px; color: var(--br-accent); }
-.br-notes span { min-width: 22px; background: var(--br-tint); border-radius: 12px; }
+.br-notes span, .br-archived span { min-width: 22px; background: var(--br-tint); border-radius: 12px; }
+.br-tools .br-archived { gap: 6px; color: var(--br-muted); }
+.br-archive .br-original { display: block; color: var(--br-muted); margin-bottom: 3px; }
 .br-bar .br-guide, .br-list .br-storage { font-size: 13px; color: var(--br-muted); margin: 6px 0 2px; }
 .br-guide:empty { display: none; }
 .br-list { padding: 10px 0; max-height: 330px; overflow: auto; overscroll-behavior: contain; }

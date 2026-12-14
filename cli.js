@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, statSync } from 'nod
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { archiveNotes } from './feedback.js'
 import { serveReview } from './server.js'
 
 const { name, version, description } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
@@ -13,10 +14,13 @@ ${description}
 
 Usage
   jottie <file.html | http://localhost:port/page> [options]
+  jottie archive <feedback.json> [note numbers]
 
 Examples
   jottie http://localhost:5173/
   jottie ./article.html --selector "#content"
+  jottie archive feedback.json        Archive every note after addressing them
+  jottie archive feedback.json 1 3    Archive notes 1 and 3 of the review text
 
 Options
   --selector <css>  Review one container (default: first article, main, or body)
@@ -42,6 +46,11 @@ try {
     console.log(version)
   } else if (values.help) {
     console.log(help)
+  } else if (positionals[0] === 'archive') {
+    const [, file, ...numbers] = positionals
+    if (!file) throw Error('Usage: jottie archive <feedback.json> [note numbers]')
+    const { archived, left } = archiveNotes(file, numbers.map(Number))
+    console.log('Archived ' + archived + ' note' + (archived === 1 ? '' : 's') + '. ' + left + ' left. Reload the review page.')
   } else {
     if (positionals.length !== 1) throw Error(help)
     const input = positionals[0]
